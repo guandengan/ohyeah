@@ -1,0 +1,1121 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Love Mode</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,700;1,400&family=Lato:wght@300;400&display=swap" rel="stylesheet">
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    min-height: 100vh;
+    background: #0a000f;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-family: 'Lato', sans-serif;
+    overflow: hidden;
+    position: relative;
+  }
+
+  body::before {
+    content: '';
+    position: fixed;
+    top: 50%; left: 50%;
+    transform: translate(-50%, -50%);
+    width: 600px; height: 600px;
+    background: radial-gradient(ellipse, rgba(180, 0, 80, 0.2) 0%, transparent 70%);
+    pointer-events: none;
+    transition: all 0.8s ease;
+  }
+
+  body.love-on::before {
+    background: radial-gradient(ellipse, rgba(220, 0, 80, 0.4) 0%, transparent 70%);
+    width: 800px; height: 800px;
+  }
+
+  .hearts-bg {
+    position: fixed;
+    top: 0; left: 0; right: 0; bottom: 0;
+    pointer-events: none;
+    overflow: hidden;
+    z-index: 1;
+  }
+
+  .heart-particle {
+    position: absolute;
+    bottom: -20px;
+    opacity: 0;
+    animation: floatUp 6s ease-in infinite;
+  }
+
+  @keyframes floatUp {
+    0% { transform: translateY(0) scale(0.5); opacity: 0; }
+    10% { opacity: 0.6; }
+    90% { opacity: 0.3; }
+    100% { transform: translateY(-110vh) scale(1.2); opacity: 0; }
+  }
+
+  .card {
+    background: rgba(255,255,255,0.05);
+    backdrop-filter: blur(20px);
+    border: 1px solid rgba(255,255,255,0.08);
+    border-radius: 24px;
+    padding: 36px 32px;
+    width: 320px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 18px;
+    box-shadow: 0 20px 60px rgba(0,0,0,0.6), inset 0 1px 0 rgba(255,255,255,0.1);
+    position: relative;
+    z-index: 10;
+  }
+
+  .heart-icon {
+    font-size: 50px;
+    filter: grayscale(1) brightness(0.5);
+    transition: all 0.5s cubic-bezier(0.34, 1.56, 0.64, 1);
+  }
+  body.love-on .heart-icon {
+    filter: grayscale(0) drop-shadow(0 0 20px rgba(255,60,100,0.8));
+    animation: heartbeat 1.2s ease-in-out infinite;
+  }
+  @keyframes heartbeat {
+    0%, 100% { transform: scale(1); }
+    50% { transform: scale(1.15); }
+  }
+
+  .title {
+    font-family: 'Playfair Display', serif;
+    color: rgba(255,255,255,0.55);
+    font-size: 22px;
+    letter-spacing: 1px;
+    transition: color 0.5s;
+  }
+  body.love-on .title { color: rgba(255,200,210,0.95); }
+
+  .toggle-wrap { display: flex; align-items: center; gap: 10px; }
+
+  .toggle {
+    width: 56px; height: 28px;
+    background: rgba(255,255,255,0.15);
+    border-radius: 14px;
+    position: relative;
+    cursor: pointer;
+    transition: background 0.4s;
+    border: 1px solid rgba(255,255,255,0.2);
+  }
+  .toggle.active {
+    background: #e0154a;
+    border-color: #ff4070;
+    box-shadow: 0 0 15px rgba(224,21,74,0.6);
+  }
+  .toggle-knob {
+    position: absolute;
+    top: 3px; left: 3px;
+    width: 22px; height: 22px;
+    background: white;
+    border-radius: 50%;
+    transition: transform 0.4s cubic-bezier(0.34, 1.56, 0.64, 1);
+    display: flex; align-items: center; justify-content: center;
+    font-size: 12px;
+    box-shadow: 0 2px 6px rgba(0,0,0,0.3);
+  }
+  .toggle.active .toggle-knob { transform: translateX(28px); }
+
+  .toggle-label {
+    color: rgba(255,255,255,0.4);
+    font-size: 13px;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+    transition: color 0.4s;
+  }
+  body.love-on .toggle-label { color: rgba(255,180,190,0.8); }
+
+  .game-section {
+    width: 100%;
+    display: none;
+    flex-direction: column;
+    align-items: center;
+    gap: 14px;
+    animation: fadeIn 0.6s ease;
+  }
+  body.love-on .game-section { display: flex; }
+
+  @keyframes fadeIn {
+    from { opacity: 0; transform: translateY(10px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  .game-status {
+    font-family: 'Playfair Display', serif;
+    color: rgba(255,200,210,0.9);
+    font-size: 15px;
+    text-align: center;
+    min-height: 22px;
+    letter-spacing: 0.5px;
+  }
+
+  .board {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 8px;
+    padding: 4px;
+  }
+
+  .cell {
+    width: 72px; height: 72px;
+    background: rgba(255,255,255,0.06);
+    border: 1px solid rgba(255,255,255,0.1);
+    border-radius: 12px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 28px;
+    cursor: pointer;
+    transition: all 0.2s ease;
+  }
+  .cell:hover:not(.taken) {
+    background: rgba(255,255,255,0.12);
+    border-color: rgba(255,100,130,0.4);
+    transform: scale(1.04);
+  }
+  .cell.taken { cursor: default; }
+  .cell.win-cell {
+    background: rgba(255,30,80,0.2);
+    border-color: rgba(255,60,100,0.7);
+    box-shadow: 0 0 12px rgba(255,30,80,0.4);
+  }
+
+  .result-msg {
+    font-family: 'Playfair Display', serif;
+    font-size: 17px;
+    color: rgba(255,200,215,0.95);
+    text-align: center;
+    min-height: 24px;
+  }
+
+  .btn-reset {
+    padding: 10px 28px;
+    background: rgba(224,21,74,0.3);
+    border: 1px solid rgba(255,60,100,0.5);
+    border-radius: 50px;
+    color: rgba(255,200,210,0.9);
+    font-family: 'Lato', sans-serif;
+    font-size: 13px;
+    letter-spacing: 1.5px;
+    text-transform: uppercase;
+    cursor: pointer;
+    transition: all 0.3s;
+  }
+  .btn-reset:hover {
+    background: rgba(224,21,74,0.55);
+    box-shadow: 0 0 20px rgba(224,21,74,0.4);
+    transform: scale(1.04);
+  }
+
+  .player-indicator { display: flex; gap: 16px; align-items: center; }
+  .player-dot {
+    display: flex; align-items: center; gap: 5px;
+    font-size: 12px;
+    color: rgba(255,255,255,0.35);
+    letter-spacing: 0.5px;
+    transition: color 0.3s;
+  }
+  .player-dot.active { color: rgba(255,180,195,0.9); }
+  .player-dot .dot-icon { font-size: 14px; }
+
+  /* ========== FLOWER SCENE ========== */
+  .flower-scene {
+    display: none;
+    position: fixed;
+    inset: 0;
+    background: radial-gradient(ellipse at 50% 90%, #071207 0%, #040a08 50%, #02000a 100%);
+    z-index: 200;
+    overflow: hidden;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+  }
+  .flower-scene.show {
+    display: flex;
+    animation: sceneIn 0.9s ease;
+  }
+  @keyframes sceneIn {
+    from { opacity: 0; }
+    to { opacity: 1; }
+  }
+
+  .stars {
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+  }
+  .star {
+    position: absolute;
+    background: white;
+    border-radius: 50%;
+    animation: twinkle 2s ease-in-out infinite alternate;
+  }
+  @keyframes twinkle {
+    from { opacity: 0.1; transform: scale(0.8); }
+    to { opacity: 1; transform: scale(1.3); }
+  }
+
+  .scene-floaters {
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+  }
+  .floater {
+    position: absolute;
+    animation: floatScene linear infinite;
+    opacity: 0;
+  }
+  @keyframes floatScene {
+    0% { transform: translateY(105vh) rotate(0deg); opacity: 0; }
+    8% { opacity: 0.9; }
+    85% { opacity: 0.5; }
+    100% { transform: translateY(-15vh) rotate(25deg); opacity: 0; }
+  }
+
+  .win-text-area {
+    position: relative;
+    z-index: 10;
+    text-align: center;
+    margin-bottom: 20px;
+  }
+  .win-text-1 {
+    font-family: 'Playfair Display', serif;
+    font-size: 30px;
+    color: rgba(255,215,225,0.97);
+    text-shadow: 0 0 30px rgba(255,100,150,0.7);
+    animation: glowPulse 2s ease-in-out infinite;
+  }
+  .win-text-2 {
+    font-family: 'Playfair Display', serif;
+    font-style: italic;
+    font-size: 20px;
+    color: rgba(255,170,195,0.85);
+    margin-top: 8px;
+  }
+  @keyframes glowPulse {
+    0%, 100% { text-shadow: 0 0 20px rgba(255,100,150,0.5); }
+    50% { text-shadow: 0 0 50px rgba(255,100,150,1), 0 0 80px rgba(255,50,100,0.4); }
+  }
+
+  .garden-wrap {
+    position: relative;
+    width: 320px;
+    height: 300px;
+    z-index: 10;
+  }
+
+  .btn-back {
+    margin-top: 24px;
+    padding: 12px 38px;
+    background: rgba(255,80,120,0.2);
+    border: 1px solid rgba(255,130,160,0.5);
+    border-radius: 50px;
+    color: rgba(255,210,220,0.9);
+    font-family: 'Lato', sans-serif;
+    font-size: 13px;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    cursor: pointer;
+    transition: all 0.3s;
+    position: relative;
+    z-index: 10;
+  }
+  .btn-back:hover {
+    background: rgba(255,80,120,0.4);
+    box-shadow: 0 0 20px rgba(255,80,120,0.5);
+    transform: scale(1.05);
+  }
+
+  #gardenReveal {
+    position: absolute;
+    bottom: 0; left: 0; right: 0;
+    background: #02000a;
+    height: 100%;
+    transform-origin: bottom;
+    pointer-events: none;
+    animation: revealUp 1.8s cubic-bezier(0.77,0,0.175,1) 0.3s forwards;
+  }
+  @keyframes revealUp {
+    from { transform: scaleY(1); }
+    to { transform: scaleY(0); }
+  }
+
+  /* ===== INTERACTIVE FLOWERS ===== */
+  .flowers-container {
+    position: relative;
+    width: 320px;
+    height: 300px;
+    z-index: 10;
+  }
+  .flower {
+    position: absolute;
+    bottom: 10px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+  }
+  .stem {
+    width: 5px;
+    background: linear-gradient(to top, #1a4d1a, #2d7a2d);
+    border-radius: 3px;
+    position: relative;
+    flex-shrink: 0;
+  }
+  .leaf {
+    position: absolute;
+    width: 28px; height: 12px;
+    background: #237023;
+    border-radius: 50% 0 50% 0;
+  }
+  .leaf.left  { left: -25px; top: 45%; transform: rotate(-20deg); }
+  .leaf.right { right: -25px; top: 25%; transform: rotate(20deg) scaleX(-1); }
+  .bloom {
+    position: relative;
+    cursor: pointer;
+    transition: transform 0.3s;
+    flex-shrink: 0;
+  }
+  .bloom:hover { transform: scale(1.1); }
+  .petal {
+    position: absolute;
+    background: #f0a0b8;
+    border-radius: 50% 50% 50% 50% / 60% 60% 40% 40%;
+    transform-origin: bottom center;
+    transition: background 0.25s;
+  }
+  .bloom:hover .petal { background: #ff85aa; }
+  .center {
+    position: relative;
+    background: radial-gradient(circle, #f9e04b 40%, #e0a820);
+    border-radius: 50%;
+    z-index: 2;
+    box-shadow: 0 0 10px rgba(249,224,75,0.6);
+    cursor: pointer;
+  }
+  /* Popup bubble */
+  .popup-text {
+    position: absolute;
+    bottom: calc(100% + 14px);
+    left: 50%;
+    transform: translateX(-50%) scale(0.6) translateY(10px);
+    background: rgba(20,5,20,0.75);
+    backdrop-filter: blur(14px);
+    border: 1px solid rgba(255,160,190,0.5);
+    border-radius: 16px;
+    padding: 8px 16px;
+    white-space: nowrap;
+    font-family: 'Playfair Display', serif;
+    font-style: italic;
+    font-size: 13px;
+    color: rgba(255,220,235,0.97);
+    pointer-events: none;
+    opacity: 0;
+    transition: all 0.35s cubic-bezier(0.34,1.56,0.64,1);
+    z-index: 100;
+    text-shadow: 0 0 12px rgba(255,100,150,0.6);
+    box-shadow: 0 4px 20px rgba(255,80,130,0.3);
+  }
+  .popup-text.show {
+    opacity: 1;
+    transform: translateX(-50%) scale(1) translateY(0);
+  }
+  .popup-text::after {
+    content: '';
+    position: absolute;
+    top: 100%; left: 50%;
+    transform: translateX(-50%);
+    border: 7px solid transparent;
+    border-top-color: rgba(255,160,190,0.5);
+  }
+  .sparkle-dot {
+    position: absolute;
+    width: 5px; height: 5px;
+    background: #ffe066;
+    border-radius: 50%;
+    animation: sparkDot 1.5s ease-in-out infinite;
+    pointer-events: none;
+  }
+  @keyframes sparkDot {
+    0%,100% { opacity:1; transform:scale(1); }
+    50% { opacity:0.1; transform:scale(2); }
+  }
+
+  /* ===== LETTER / KERTAS MODAL ===== */
+  .letter-overlay {
+    display: none;
+    position: fixed;
+    inset: 0;
+    background: rgba(0,0,0,0.6);
+    backdrop-filter: blur(5px);
+    z-index: 500;
+    align-items: center;
+    justify-content: center;
+  }
+  .letter-overlay.show { display: flex; animation: fadeInBg 0.3s ease; }
+  @keyframes fadeInBg { from { opacity:0; } to { opacity:1; } }
+
+  .letter-wrap {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 14px;
+  }
+
+  /* The whole envelope — paper slides upward OUT of this */
+  .envelope {
+    width: 280px;
+    height: 200px;
+    position: relative;
+    filter: drop-shadow(0 8px 30px rgba(220,60,110,0.6));
+    cursor: pointer;
+    transition: transform 0.2s;
+  }
+  .envelope:not(.open):hover { transform: scale(1.04); filter: drop-shadow(0 12px 40px rgba(220,60,110,0.9)); }
+  .envelope:not(.open):active { transform: scale(0.97); }
+
+  .env-hint {
+    font-family: 'Playfair Display', serif;
+    font-style: italic;
+    font-size: 13px;
+    color: rgba(255,180,200,0.85);
+    animation: hintPulse 1.5s ease-in-out infinite alternate;
+    pointer-events: none;
+  }
+  @keyframes hintPulse { from { opacity:0.4; } to { opacity:1; } }
+
+  /* Pink envelope base */
+  .env-body {
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(170deg, #ffd0e4, #ffb8d0);
+    border-radius: 4px 4px 12px 12px;
+    z-index: 1;
+  }
+
+  /* Left V-fold - behind letter */
+  .env-left {
+    position: absolute;
+    left: 0; top: 0; bottom: 0; width: 0;
+    border-top: 100px solid transparent;
+    border-bottom: 100px solid transparent;
+    border-left: 140px solid #ffbcd6;
+    z-index: 4;
+    pointer-events: none;
+  }
+
+  /* Right V-fold - behind letter */
+  .env-right {
+    position: absolute;
+    right: 0; top: 0; bottom: 0; width: 0;
+    border-top: 100px solid transparent;
+    border-bottom: 100px solid transparent;
+    border-right: 140px solid #ffbcd6;
+    z-index: 4;
+    pointer-events: none;
+  }
+
+  /* Bottom V-fold - behind letter */
+  .env-bottom {
+    position: absolute;
+    bottom: 0; left: 0; right: 0; height: 0;
+    border-left: 140px solid transparent;
+    border-right: 140px solid transparent;
+    border-bottom: 100px solid #ffa8c2;
+    z-index: 4;
+    pointer-events: none;
+  }
+
+  /* Top flap - HIGH z-index so it covers letter when closed */
+  .env-flap {
+    display: block;
+    position: absolute;
+    top: 0; left: 0; right: 0; height: 0;
+    border-left: 140px solid transparent;
+    border-right: 140px solid transparent;
+    border-top: 105px solid #ff9cbd;
+    transform-origin: top center;
+    transition: transform 0.65s cubic-bezier(0.4,0,0.2,1);
+    z-index: 8;
+    pointer-events: none;
+  }
+  .envelope.open .env-flap { transform: rotateX(180deg); z-index: 1; }
+
+  /* Solid top cover — fills the top half so NO letter shows through before open */
+  .env-top-cover {
+    position: absolute;
+    top: 0; left: 0; right: 0;
+    height: 105px;
+    background: linear-gradient(175deg, #ffcce0, #ffb8d0);
+    z-index: 7;
+    pointer-events: none;
+    transition: opacity 0.3s 0.3s;
+  }
+  .envelope.open .env-top-cover { opacity: 0; }
+
+  /* Inner clip — clips the letter so it stays hidden inside until letter-out */
+  .env-inner {
+    position: absolute;
+    left: 0; right: 0;
+    bottom: 0;
+    height: 200px;
+    overflow: hidden;
+    z-index: 3;
+  }
+  .envelope.letter-out .env-inner {
+    overflow: visible;
+  }
+
+  /* Letter paper — inside env-inner, rises when letter-out */
+  .letter-paper {
+    position: absolute;
+    left: 20px; right: 20px;
+    height: 170px;
+    bottom: 8px;
+    background: linear-gradient(160deg, #fff8fc, #fff0f5);
+    border-radius: 6px;
+    z-index: 3;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    padding: 14px;
+    box-shadow: 0 4px 20px rgba(200,80,120,0.2);
+    overflow: hidden;
+    transform: translateY(0px);
+    transition: transform 0.75s cubic-bezier(0.34,1.2,0.64,1);
+  }
+  .envelope.letter-out .letter-paper {
+    transform: translateY(-178px);
+  }
+
+  /* Wax seal on flap */
+  .wax-seal {
+    display: flex;
+    position: absolute;
+    top: 24px; left: 50%;
+    transform: translateX(-50%);
+    width: 34px; height: 34px;
+    background: radial-gradient(circle at 40% 35%, #ff3060, #a0002a);
+    border-radius: 50%;
+    z-index: 9;
+    align-items: center; justify-content: center;
+    font-size: 15px;
+    box-shadow: 0 2px 10px rgba(200,0,50,0.6);
+    transition: opacity 0.2s, transform 0.2s;
+    pointer-events: none;
+  }
+  .envelope.open .wax-seal {
+    opacity: 0;
+    transform: translateX(-50%) scale(0.3);
+  }
+
+  /* Ruled lines */
+  .letter-paper::before {
+    content: '';
+    position: absolute;
+    top: 30px; left: 10px; right: 10px; height: 1px;
+    background: rgba(255,140,170,0.3);
+    box-shadow:
+      0 14px 0 rgba(255,140,170,0.22),
+      0 28px 0 rgba(255,140,170,0.16),
+      0 42px 0 rgba(255,140,170,0.12),
+      0 56px 0 rgba(255,140,170,0.08);
+    pointer-events: none;
+  }
+
+  .letter-emoji {
+    font-size: 26px;
+    margin-bottom: 8px;
+    display: block;
+    animation: bounceEmoji 0.6s ease 1s both;
+  }
+  @keyframes bounceEmoji {
+    0% { transform: scale(0); }
+    60% { transform: scale(1.3); }
+    100% { transform: scale(1); }
+  }
+
+  .letter-msg {
+    font-family: 'Playfair Display', serif;
+    font-style: italic;
+    font-size: 14px;
+    color: #b03060;
+    line-height: 1.6;
+    margin-top: 4px;
+  }
+
+  .letter-from {
+    font-family: 'Lato', sans-serif;
+    font-size: 11px;
+    color: rgba(180,80,120,0.6);
+    margin-top: 10px;
+    letter-spacing: 1px;
+  }
+
+  .btn-close-letter {
+    position: absolute;
+    top: -12px; right: -12px;
+    width: 30px; height: 30px;
+    background: #e0154a;
+    border: none;
+    border-radius: 50%;
+    color: white;
+    font-size: 14px;
+    cursor: pointer;
+    z-index: 600;
+    display: flex; align-items: center; justify-content: center;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.3);
+    transition: transform 0.2s, background 0.2s;
+  }
+  .btn-close-letter:hover { transform: scale(1.15); background: #ff2060; }
+</style>
+</head>
+<body>
+
+<div class="hearts-bg" id="heartsBg"></div>
+
+<div class="card">
+  <div class="heart-icon">🤍</div>
+  <div class="title">Love mode</div>
+
+  <div class="toggle-wrap">
+    <div class="toggle" id="toggle" onclick="toggleLove()">
+      <div class="toggle-knob" id="knob"></div>
+    </div>
+    <span class="toggle-label" id="toggleLabel">off</span>
+  </div>
+
+  <div class="game-section" id="gameSection">
+    <div class="player-indicator">
+      <div class="player-dot active" id="p1dot"><span class="dot-icon">❤️</span> Kamu</div>
+      <div class="player-dot" id="p2dot"><span class="dot-icon">○</span> AI</div>
+    </div>
+    <div class="game-status" id="gameStatus">Giliran kamu ❤️</div>
+    <div class="board" id="board">
+      <div class="cell" onclick="makeMove(0)"></div>
+      <div class="cell" onclick="makeMove(1)"></div>
+      <div class="cell" onclick="makeMove(2)"></div>
+      <div class="cell" onclick="makeMove(3)"></div>
+      <div class="cell" onclick="makeMove(4)"></div>
+      <div class="cell" onclick="makeMove(5)"></div>
+      <div class="cell" onclick="makeMove(6)"></div>
+      <div class="cell" onclick="makeMove(7)"></div>
+      <div class="cell" onclick="makeMove(8)"></div>
+    </div>
+    <div class="result-msg" id="resultMsg"></div>
+    <button class="btn-reset" onclick="resetGame()">Main Lagi</button>
+  </div>
+</div>
+
+<!-- FLOWER WIN SCENE -->
+<div class="flower-scene" id="flowerScene">
+  <div class="stars" id="starsEl"></div>
+  <div class="scene-floaters" id="floatersEl"></div>
+
+  <div class="win-text-area">
+    <div class="win-text-1">Kamu Memenangkan</div>
+    <div class="win-text-2">nugg- hatii ayam</div>
+  </div>
+
+  <div class="garden-wrap" id="gardenWrap">
+    <!-- Interactive flowers built by JS -->
+    <div class="flowers-container" id="flowersContainer"></div>
+    <div id="gardenReveal"></div>
+  </div>
+
+  <button class="btn-back" onclick="closeFlowerScene()">Main Lagi 🌸</button>
+</div>
+
+<!-- LETTER MODAL -->
+<div class="letter-overlay" id="letterOverlay" onclick="closeLetter()">
+  <div class="letter-wrap" onclick="event.stopPropagation()">
+    <button class="btn-close-letter" onclick="closeLetter()">✕</button>
+    <div class="envelope" id="envelope" onclick="handleEnvelopeClick()">
+      <div class="env-body"></div>
+      <div class="env-inner">
+        <div class="letter-paper" id="letterPaper">
+          <span class="letter-emoji" id="letterEmoji">❤️</span>
+          <div class="letter-msg" id="letterMsg">Kamu istimewa</div>
+          <div class="letter-from">~ berwiba, kharisma tinggi, aura ceo</div>
+        </div>
+      </div>
+      <div class="env-left"></div>
+      <div class="env-right"></div>
+      <div class="env-bottom"></div>
+      <div class="env-top-cover"></div>
+      <div class="env-flap"></div>
+      <div class="wax-seal">💌</div>
+    </div>
+    <div class="env-hint" id="envHint">✉️ Ketuk untuk membuka~</div>
+  </div>
+</div>
+
+<script>
+  let loveOn = false;
+  let board = Array(9).fill(null);
+  let gameOver = false;
+  let playerTurn = true;
+
+  const WINS = [
+    [0,1,2],[3,4,5],[6,7,8],
+    [0,3,6],[1,4,7],[2,5,8],
+    [0,4,8],[2,4,6]
+  ];
+
+  function toggleLove() {
+    loveOn = !loveOn;
+    document.body.classList.toggle('love-on', loveOn);
+    document.getElementById('toggle').classList.toggle('active', loveOn);
+    document.getElementById('knob').textContent = loveOn ? '❤️' : '';
+    document.getElementById('toggleLabel').textContent = loveOn ? 'on' : 'off';
+    document.getElementById('heartsBg').innerHTML = '';
+    if (loveOn) {
+      document.querySelector('.heart-icon').textContent = '❤️';
+      spawnHearts();
+      resetGame();
+    } else {
+      document.querySelector('.heart-icon').textContent = '🤍';
+    }
+  }
+
+  function spawnHearts() {
+    if (!loveOn) return;
+    const container = document.getElementById('heartsBg');
+    container.innerHTML = '';
+    const emojis = ['❤️','💕','💖','💗','💓'];
+    for (let i = 0; i < 18; i++) {
+      const h = document.createElement('div');
+      h.className = 'heart-particle';
+      h.textContent = emojis[Math.floor(Math.random() * emojis.length)];
+      h.style.left = Math.random() * 100 + '%';
+      h.style.animationDelay = Math.random() * 6 + 's';
+      h.style.animationDuration = (4 + Math.random() * 4) + 's';
+      h.style.fontSize = (10 + Math.random() * 14) + 'px';
+      container.appendChild(h);
+    }
+    setTimeout(spawnHearts, 6000);
+  }
+
+  function makeMove(idx) {
+    if (!playerTurn || board[idx] || gameOver) return;
+    board[idx] = 'H';
+    renderBoard();
+    const win = checkWin('H');
+    if (win) { endGame('win', win); return; }
+    if (board.every(v => v)) { endGame('draw'); return; }
+    playerTurn = false;
+    updateIndicator();
+    document.getElementById('gameStatus').textContent = 'Giliran AI ○';
+    setTimeout(aiMove, 600);
+  }
+
+  function aiMove() {
+    if (gameOver) return;
+    let move = randomEmpty();
+    if (move === null) return;
+    board[move] = 'O';
+    renderBoard();
+    const win = checkWin('O');
+    if (win) { endGame('lose', win); return; }
+    if (board.every(v => v)) { endGame('draw'); return; }
+    playerTurn = true;
+    updateIndicator();
+    document.getElementById('gameStatus').textContent = 'Giliran kamu ❤️';
+  }
+
+  function randomEmpty() {
+    const empty = board.map((v,i) => v === null ? i : null).filter(v => v !== null);
+    return empty.length ? empty[Math.floor(Math.random() * empty.length)] : null;
+  }
+
+  function checkWin(mark) {
+    for (const combo of WINS) {
+      if (combo.every(i => board[i] === mark)) return combo;
+    }
+    return null;
+  }
+
+  function endGame(result, winCombo) {
+    gameOver = true;
+    const cells = document.querySelectorAll('.cell');
+    if (winCombo) winCombo.forEach(i => cells[i].classList.add('win-cell'));
+    if (result === 'win') {
+      document.getElementById('gameStatus').textContent = 'Kamu Menang! 🎉';
+      document.getElementById('resultMsg').textContent = 'Hatiku 💖';
+      setTimeout(showFlowerScene, 900);
+    } else if (result === 'lose') {
+      document.getElementById('gameStatus').textContent = 'AI Menang';
+      document.getElementById('resultMsg').textContent = 'Coba lagi yuk~ 🥺';
+    } else {
+      document.getElementById('gameStatus').textContent = 'Seri!';
+      document.getElementById('resultMsg').textContent = 'Kita seimbang ❤️';
+    }
+  }
+
+  function showFlowerScene() {
+    const scene = document.getElementById('flowerScene');
+    scene.classList.add('show');
+    buildStars();
+    buildFloaters();
+    buildFlowers();
+    // re-trigger reveal animation
+    const rev = document.getElementById('gardenReveal');
+    rev.style.animation = 'none';
+    rev.offsetHeight;
+    rev.style.animation = 'revealUp 1.8s cubic-bezier(0.77,0,0.175,1) 0.3s forwards';
+  }
+
+  function buildFlowers() {
+    const container = document.getElementById('flowersContainer');
+    container.innerHTML = '';
+
+    const messages = [
+      '❤️ Kamu istimewa',
+      '🌸 Aku suka kamu',
+      '💕 Selalu di hatiku',
+      '✨ Kamu membuatku bahagia',
+      '🥰 Terima kasih~',
+      '💖 Kamu luar biasa',
+      '🌷 Makin sayang kamu',
+      '💫 Kamu bintangku',
+      '🩷 Hatiku untukmu',
+      '🌹 Selamanya bersamamu',
+      '💗 Kamu segalanya',
+      '🌺 Cinta itu kamu',
+    ];
+
+    // Ground base
+    const ground = document.createElement('div');
+    ground.style.cssText = `position:absolute;bottom:0;left:0;right:0;height:22px;background:radial-gradient(ellipse at 50%,rgba(20,60,20,0.7),transparent 80%);border-radius:50%`;
+    container.appendChild(ground);
+
+    // 3 flowers config: left, center, right
+    const flowers = [
+      { left: 70,  stemH: 100, size: 0.82, petals: 6,  msgs: [0,1,2,3,4,5] },
+      { left: 140, stemH: 130, size: 1,    petals: 8,  msgs: [6,7,8,9,10,11,0,1] },
+      { left: 210, stemH: 105, size: 0.85, petals: 6,  msgs: [2,3,4,5,6,7] },
+    ];
+
+    let msgIdx = 0;
+
+    flowers.forEach((f, fi) => {
+      const flowerEl = document.createElement('div');
+      flowerEl.className = 'flower';
+      flowerEl.style.left = f.left + 'px';
+
+      // Stem
+      const stem = document.createElement('div');
+      stem.className = 'stem';
+      stem.style.height = f.stemH + 'px';
+
+      // Leaves on stem
+      const lL = document.createElement('div'); lL.className = 'leaf left';
+      const lR = document.createElement('div'); lR.className = 'leaf right';
+      stem.appendChild(lL); stem.appendChild(lR);
+
+      // Bloom
+      const bloomSize = Math.round(50 * f.size);
+      const petalW = Math.round(14 * f.size);
+      const petalH = Math.round(22 * f.size);
+      const centerSize = Math.round(22 * f.size);
+      const orbitR = Math.round((bloomSize / 2) - (petalH * 0.35));
+
+      const bloom = document.createElement('div');
+      bloom.className = 'bloom';
+      bloom.style.width = bloomSize + 'px';
+      bloom.style.height = bloomSize + 'px';
+
+      // Petals
+      for (let p = 0; p < f.petals; p++) {
+        const angle = (360 / f.petals) * p;
+        const rad = angle * Math.PI / 180;
+        const cx = bloomSize / 2 + Math.sin(rad) * orbitR - petalW / 2;
+        const cy = bloomSize / 2 - Math.cos(rad) * orbitR - petalH / 2;
+
+        const petal = document.createElement('div');
+        petal.className = 'petal';
+        petal.style.cssText = `
+          width:${petalW}px; height:${petalH}px;
+          left:${cx}px; top:${cy}px;
+          transform: rotate(${angle}deg);
+        `;
+        // Each petal click shows a message
+        const myMsg = messages[msgIdx % messages.length];
+        msgIdx++;
+        petal.addEventListener('click', (e) => {
+          e.stopPropagation();
+          openLetter(myMsg);
+          petal.style.background = '#ff60a0';
+          setTimeout(() => petal.style.background = '', 500);
+        });
+        bloom.appendChild(petal);
+      }
+
+      // Center
+      const center = document.createElement('div');
+      center.className = 'center';
+      center.style.cssText = `width:${centerSize}px;height:${centerSize}px;margin:${(bloomSize - centerSize)/2}px auto 0;`;
+      center.addEventListener('click', (e) => {
+        e.stopPropagation();
+        openLetter('💛 maafin aku yg tdi aku salah nyalahin km tiba2, aku minta maaf');
+      });
+      bloom.appendChild(center);
+
+      // Sparkle dots
+      const sparks = [{x:5,y:5,d:0},{x:bloomSize-8,y:4,d:0.5},{x:bloomSize/2,y:-4,d:1}];
+      sparks.forEach(sp => {
+        const dot = document.createElement('div');
+        dot.className = 'sparkle-dot';
+        dot.style.cssText = `left:${sp.x}px;top:${sp.y}px;animation-delay:${sp.d}s`;
+        bloom.appendChild(dot);
+      });
+
+      flowerEl.appendChild(bloom);
+      flowerEl.appendChild(stem);
+      container.appendChild(flowerEl);
+    });
+  }
+
+  const letterMessages = {
+    '❤️ Kamu istimewa':        { emoji: '❤️', msg: 'cioyee maafin aku yg tadi\naku salah nyalahin km, aku minta maaf.' },
+    '🌸 Aku suka kamu':        { emoji: '🌸', msg: 'cioyee maafin aku yg tadi\naku salah nyalahin km, aku minta maaf.' },
+    '💕 Selalu di hatiku':     { emoji: '💕', msg: 'cioyee maafin aku yg tadi\naku salah nyalahin km, aku minta maaf.' },
+    '✨ Kamu membuatku bahagia':{ emoji: '✨', msg: 'cioyee maafin aku yg tadi\naku salah nyalahin km, aku minta maaf.' },
+    '🥰 Terima kasih~':        { emoji: '🥰', msg: 'cioyee maafin aku yg tadi\naku salah nyalahin km, aku minta maaf.' },
+    '💖 Kamu luar biasa':      { emoji: '💖', msg: 'cioyee maafin aku yg tadi\naku salah nyalahin km, aku minta maaf.' },
+    '🌷 Makin sayang kamu':    { emoji: '🌷', msg: 'cioyee maafin aku yg tadi\naku salah nyalahin km, aku minta maaf.' },
+    '💫 Kamu bintangku':       { emoji: '💫', msg: 'cioyee maafin aku yg tadi\naku salah nyalahin km, aku minta maaf.' },
+    '🩷 Hatiku untukmu':       { emoji: '🩷', msg: 'cioyee maafin aku yg tadi\naku salah nyalahin km, aku minta maaf.' },
+    '🌹 Selamanya bersamamu':  { emoji: '🌹', msg: 'cioyee maafin aku yg tadi\naku salah nyalahin km, aku minta maaf.' },
+    '💗 Kamu segalanya':       { emoji: '💗', msg: 'cioyee maafin aku yg tadi\naku salah nyalahin km, aku minta maaf.' },
+    '🌺 Cinta itu kamu':       { emoji: '🌺', msg: 'cioyee maafin aku yg tadi\naku salah nyalahin km, aku minta maaf.' },
+    '💛 Pusat tata surya~':        { emoji: '💛', msg: 'cioyee maafin aku yg tadi\naku salah nyalahin km, aku minta maaf.' },
+  };
+
+  function handleEnvelopeClick() {
+    const envelope = document.getElementById('envelope');
+    const hint = document.getElementById('envHint');
+    if (envelope.classList.contains('open')) return; // already open
+    // Hide hint
+    if (hint) hint.style.opacity = '0';
+    // Stage 1: flap opens
+    envelope.classList.add('open');
+    // Stage 2: letter rises out
+    setTimeout(() => {
+      envelope.classList.add('letter-out');
+    }, 600);
+  }
+
+  function openLetter(msgKey) {
+    const data = letterMessages[msgKey] || { emoji: '💌', msg: msgKey };
+    const overlay = document.getElementById('letterOverlay');
+    const envelope = document.getElementById('envelope');
+    const emojiEl = document.getElementById('letterEmoji');
+    const msgEl = document.getElementById('letterMsg');
+
+    // Reset state
+    envelope.classList.remove('open');
+    envelope.classList.remove('letter-out');
+    emojiEl.style.animation = 'none';
+    overlay.classList.add('show');
+    const hint = document.getElementById('envHint');
+    if (hint) hint.style.opacity = '1';
+
+    // Set content
+    emojiEl.textContent = data.emoji;
+    msgEl.textContent = data.msg;
+
+    // Stage 1: open flap (after 150ms)
+    setTimeout(() => {
+      envelope.classList.add('open');
+    }, 150);
+
+    // Stage 2: letter rises out (after flap opens)
+    setTimeout(() => {
+      envelope.classList.add('letter-out');
+      setTimeout(() => { emojiEl.style.animation = ''; }, 100);
+    }, 750);
+  }
+
+  function closeLetter() {
+    const overlay = document.getElementById('letterOverlay');
+    const envelope = document.getElementById('envelope');
+    envelope.classList.remove('letter-out');
+    setTimeout(() => {
+      envelope.classList.remove('open');
+      setTimeout(() => overlay.classList.remove('show'), 400);
+    }, 300);
+  }
+
+  function buildStars() {
+    const c = document.getElementById('starsEl');
+    c.innerHTML = '';
+    for (let i = 0; i < 90; i++) {
+      const s = document.createElement('div');
+      s.className = 'star';
+      const sz = Math.random() * 2.2 + 0.8;
+      s.style.cssText = `width:${sz}px;height:${sz}px;left:${Math.random()*100}%;top:${Math.random()*65}%;animation-delay:${Math.random()*2}s;animation-duration:${1.5+Math.random()*2}s`;
+      c.appendChild(s);
+    }
+  }
+
+  function buildFloaters() {
+    const c = document.getElementById('floatersEl');
+    c.innerHTML = '';
+    const hearts = ['❤️','💕','🩷','💗','💓','♥'];
+    for (let i = 0; i < 22; i++) {
+      const el = document.createElement('div');
+      el.className = 'floater';
+      const isCircle = Math.random() > 0.55;
+      if (isCircle) {
+        el.innerHTML = `<div style="width:26px;height:26px;border:2px solid rgba(255,140,170,0.75);border-radius:50%;display:flex;align-items:center;justify-content:center;color:rgba(255,120,160,0.85);font-size:13px;">♥</div>`;
+      } else {
+        el.textContent = hearts[Math.floor(Math.random()*hearts.length)];
+        el.style.fontSize = (11 + Math.random()*14) + 'px';
+      }
+      el.style.left = (3 + Math.random()*94) + '%';
+      el.style.animationDelay = Math.random()*6 + 's';
+      el.style.animationDuration = (5 + Math.random()*5) + 's';
+      c.appendChild(el);
+    }
+  }
+
+  function closeFlowerScene() {
+    document.getElementById('flowerScene').classList.remove('show');
+    resetGame();
+  }
+
+  function renderBoard() {
+    const cells = document.querySelectorAll('.cell');
+    board.forEach((val, i) => {
+      cells[i].textContent = val === 'H' ? '❤️' : val === 'O' ? '○' : '';
+      cells[i].className = 'cell' + (val ? ' taken' : '') + (val === 'H' ? ' heart' : val === 'O' ? ' circle' : '');
+    });
+  }
+
+  function updateIndicator() {
+    document.getElementById('p1dot').classList.toggle('active', playerTurn);
+    document.getElementById('p2dot').classList.toggle('active', !playerTurn);
+  }
+
+  function resetGame() {
+    board = Array(9).fill(null);
+    gameOver = false;
+    playerTurn = true;
+    renderBoard();
+    document.getElementById('gameStatus').textContent = 'Giliran kamu ❤️';
+    document.getElementById('resultMsg').textContent = '';
+    updateIndicator();
+  }
+</script>
+</body>
+</html>
